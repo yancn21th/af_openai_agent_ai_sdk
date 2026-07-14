@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!backendResponse.ok || !backendResponse.body) {
     return Response.json(
       {
-        error: `Agent Backend chat stream failed with ${backendResponse.status}.`,
+        error: `Agent Stream request failed with ${backendResponse.status}.`,
         backendUrl
       },
       { status: 502 }

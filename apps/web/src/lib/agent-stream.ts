@@ -1,6 +1,6 @@
 import type { UIMessage, UIMessageStreamWriter } from "ai";
 
-type AgentBackendStreamEvent =
+type AgentStreamEvent =
   | {
       event: "message_start";
       data: {
@@ -16,17 +16,11 @@ type AgentBackendStreamEvent =
   | {
       event: "message_end";
       data: {
-        finishReason?: "stop" | "length" | "content-filter" | "tool-calls" | "error" | "other" | "unknown";
-      };
-    }
-  | {
-      event: "error";
-      data: {
-        errorText: string;
+        finishReason?: "stop";
       };
     };
 
-function parseSseEvent(rawEvent: string): AgentBackendStreamEvent | null {
+function parseSseEvent(rawEvent: string): AgentStreamEvent | null {
   const lines = rawEvent
     .split("\n")
     .map((line) => line.trim())
@@ -57,7 +51,7 @@ function parseSseEvent(rawEvent: string): AgentBackendStreamEvent | null {
   return {
     event: eventName,
     data: JSON.parse(dataLines.join("\n"))
-  } as AgentBackendStreamEvent;
+  } as AgentStreamEvent;
 }
 
 async function processSseEvent(
@@ -107,31 +101,15 @@ async function processSseEvent(
         throw new Error("Agent Stream ended before message_start.");
       }
 
-      const finishReason = parsedEvent.data.finishReason;
-
       writer.write({
         type: "text-end",
         id: state.textId
       });
       writer.write({
         type: "finish",
-        finishReason:
-          finishReason === "length" ||
-          finishReason === "content-filter" ||
-          finishReason === "tool-calls" ||
-          finishReason === "error" ||
-          finishReason === "other"
-            ? finishReason
-            : "stop"
+        finishReason: "stop"
       });
       return;
-    }
-
-    case "error": {
-      writer.write({
-        type: "error",
-        errorText: parsedEvent.data.errorText
-      });
     }
   }
 }

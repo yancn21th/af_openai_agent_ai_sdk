@@ -124,8 +124,8 @@ export function ChatShell() {
             <h1 className="shell__title">The first Streamed Turn now crosses every layer.</h1>
             <p className="shell__subtitle">
               Send a message and the Web Client will push an Ephemeral
-              Conversation through the BFF, which adapts the Agent Backend SSE
-              stream into the AI SDK chat transport.
+              Conversation through the BFF, which adapts the Agent Stream into
+              the AI SDK chat transport.
             </p>
           </div>
 
