@@ -1,0 +1,17 @@
+.agents
+skills-lock.json
+
+# Node / Next.js
+node_modules
+.next
+coverage
+
+# Python
+.venv
+__pycache__
+.pytest_cache
+*.pyc
+
+# Local environment
+.env
+.env.local
