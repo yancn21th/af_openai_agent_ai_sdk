@@ -45,8 +45,17 @@ def _format_sse_event(event: str, data: dict[str, str]) -> str:
 async def _agent_turn_stream(messages: list[ChatMessage]):
     message_id = f"assistant-{uuid4().hex}"
     yield _format_sse_event("message_start", {"messageId": message_id})
-    async for chunk in stream_agent_turn([message.model_dump() for message in messages]):
-        yield _format_sse_event("text_delta", {"delta": chunk})
+
+    try:
+        async for chunk in stream_agent_turn([message.model_dump() for message in messages]):
+            yield _format_sse_event("text_delta", {"delta": chunk})
+    except Exception as exc:
+        yield _format_sse_event(
+            "error",
+            {"message": f"Agent Backend failed to complete the Streamed Turn. {exc}"},
+        )
+        return
+
     yield _format_sse_event("message_end", {"finishReason": "stop"})
 
 

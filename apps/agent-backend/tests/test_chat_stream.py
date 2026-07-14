@@ -75,3 +75,36 @@ def test_chat_stream_emits_a_new_message_id_for_each_turn() -> None:
     main.stream_agent_turn = original_stream
 
     assert first_payload != second_payload
+
+
+def test_chat_stream_emits_a_terminal_error_event_when_the_agent_fails() -> None:
+    client = TestClient(app)
+
+    async def fake_stream(_: object):
+        yield "Partial "
+        raise RuntimeError("Azure OpenAI request timed out.")
+
+    original_stream = main.stream_agent_turn
+    main.stream_agent_turn = fake_stream
+    with client.stream(
+        "POST",
+        "/chat",
+        json={
+            "messages": [
+                {
+                    "id": "user-1",
+                    "role": "user",
+                    "parts": [{"type": "text", "text": "Trigger an error"}],
+                }
+            ]
+        },
+    ) as response:
+        payload = "".join(response.iter_text())
+    main.stream_agent_turn = original_stream
+
+    assert response.status_code == 200
+    assert 'event: message_start' in payload
+    assert '"delta": "Partial "' in payload
+    assert 'event: error' in payload
+    assert "Azure OpenAI request timed out." in payload
+    assert 'event: message_end' not in payload

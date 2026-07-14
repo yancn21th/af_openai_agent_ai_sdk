@@ -18,6 +18,12 @@ type AgentStreamEvent =
       data: {
         finishReason?: "stop";
       };
+    }
+  | {
+      event: "error";
+      data: {
+        message: string;
+      };
     };
 
 function parseSseEvent(rawEvent: string): AgentStreamEvent | null {
@@ -110,6 +116,10 @@ async function processSseEvent(
         finishReason: "stop"
       });
       return;
+    }
+
+    case "error": {
+      throw new Error(parsedEvent.data.message);
     }
   }
 }

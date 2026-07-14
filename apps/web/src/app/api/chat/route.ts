@@ -14,21 +14,47 @@ export async function POST(request: Request) {
     messages: UIMessage[];
   };
   const backendUrl = getAgentBackendUrl();
+  let backendResponse: Response;
 
-  const backendResponse = await fetch(`${backendUrl}/chat`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "text/event-stream"
-    },
-    body: JSON.stringify({ messages }),
-    cache: "no-store"
-  });
-
-  if (!backendResponse.ok || !backendResponse.body) {
+  try {
+    backendResponse = await fetch(`${backendUrl}/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream"
+      },
+      body: JSON.stringify({ messages }),
+      cache: "no-store"
+    });
+  } catch (error) {
     return Response.json(
       {
-        error: `Agent Stream request failed with ${backendResponse.status}.`,
+        error:
+          error instanceof Error
+            ? error.message
+            : "The BFF could not reach the Agent Backend.",
+        backendUrl
+      },
+      { status: 503 }
+    );
+  }
+
+  if (!backendResponse.ok || !backendResponse.body) {
+    let backendError = `Agent Stream request failed with ${backendResponse.status}.`;
+
+    try {
+      const payload = (await backendResponse.json()) as {
+        error?: string;
+      };
+
+      if (payload.error) {
+        backendError = payload.error;
+      }
+    } catch {}
+
+    return Response.json(
+      {
+        error: backendError,
         backendUrl
       },
       { status: 502 }

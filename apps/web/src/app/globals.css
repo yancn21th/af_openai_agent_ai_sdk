@@ -90,6 +90,11 @@ textarea {
   background: rgba(255, 255, 255, 0.68);
 }
 
+.status-card--error {
+  border-color: rgba(157, 47, 37, 0.25);
+  background: rgba(255, 246, 244, 0.92);
+}
+
 .status-card__label {
   margin: 0 0 10px;
   color: var(--muted);

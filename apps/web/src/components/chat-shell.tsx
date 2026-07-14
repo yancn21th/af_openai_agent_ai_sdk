@@ -17,7 +17,7 @@ const initialMessages: UIMessage[] = [
       {
         type: "text",
         text:
-          "The Local Demo shell is live. Ticket 02 now sends an Ephemeral Conversation through the BFF and grows the assistant reply from a stub Agent Stream."
+          "The Local Demo shell is live. Send a message to stream a real Azure OpenAI Agent reply through the BFF."
       }
     ]
   }
@@ -114,14 +114,15 @@ export function ChatShell() {
     error: "Backend unavailable"
   }[health.status];
   const isStreaming = status === "submitted" || status === "streaming";
+  const hasVisibleIssue = health.status === "error" || Boolean(error);
 
   return (
     <main className="shell">
       <div className="shell__frame">
         <header className="shell__header">
           <div>
-            <p className="shell__eyebrow">Ticket 02 / Stub Agent Stream</p>
-            <h1 className="shell__title">The first Streamed Turn now crosses every layer.</h1>
+            <p className="shell__eyebrow">Ticket 04 / Local Demo Hardening</p>
+            <h1 className="shell__title">A real Streamed Turn now crosses every layer.</h1>
             <p className="shell__subtitle">
               Send a message and the Web Client will push an Ephemeral
               Conversation through the BFF, which adapts the Agent Stream into
@@ -137,6 +138,20 @@ export function ChatShell() {
         </header>
 
         <section className="chat-panel" aria-label="Chat shell">
+          {hasVisibleIssue ? (
+            <div className="status-card status-card--error" role="alert">
+              <p className="status-card__label">Local Demo issue</p>
+              <div className="status-pill status-pill--error">
+                {health.status === "error" ? "Backend unavailable" : "Stream failed"}
+              </div>
+              <p className="status-card__detail">
+                {health.status === "error"
+                  ? health.detail
+                  : `The Streamed Turn failed. ${error?.message ?? "The Agent Stream failed unexpectedly."}`}
+              </p>
+            </div>
+          ) : null}
+
           <div className="chat-thread">
             {messages.map((message) => (
               <article
@@ -159,14 +174,14 @@ export function ChatShell() {
 
           <form className="composer" onSubmit={handleSubmit}>
             <label className="composer__label" htmlFor="draft-message">
-              Send a stubbed turn through the chain
+              Send a real Agent turn through the chain
             </label>
             <div className="composer__row">
               <input
                 id="draft-message"
                 className="composer__input"
                 name="draft"
-                placeholder="Ask anything. The Agent Backend will stream a deterministic stub reply."
+                placeholder="Ask anything. The Agent Backend will stream a real Azure OpenAI reply."
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 disabled={health.status !== "ready" || status !== "ready"}
@@ -181,8 +196,8 @@ export function ChatShell() {
             </div>
             <p className="composer__note">
               {isStreaming
-                ? "The assistant reply is growing from the stub Agent Stream right now."
-                : "This turn uses a deterministic stub Agent Stream so we can verify the protocol before Azure OpenAI lands."}
+                ? "The assistant reply is streaming from the Agent Backend right now."
+                : "This turn uses the live Azure OpenAI-backed Agent path through the BFF."}
             </p>
             {error ? (
               <p className="composer__note" role="alert">
