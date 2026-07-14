@@ -1,12 +1,10 @@
+import { getAgentBackendUrl } from "../../../lib/agent-backend";
+
 type BackendHealth = {
   status: string;
   service: string;
   checked_at: string;
 };
-
-function getAgentBackendUrl() {
-  return process.env.AGENT_BACKEND_URL ?? "http://127.0.0.1:8000";
-}
 
 export async function GET() {
   const backendUrl = getAgentBackendUrl();
