@@ -7,9 +7,26 @@ from typing import Any
 from agents import Agent, Runner, set_tracing_disabled
 from agents.models.openai_chatcompletions import OpenAIChatCompletionsModel
 from openai import AsyncAzureOpenAI
+from openai.types.responses.response_usage import InputTokensDetails
 
 from .config import AzureOpenAISettings, load_azure_openai_settings
 
+
+def _patch_input_tokens_details_defaults() -> None:
+    original_init = InputTokensDetails.__init__
+
+    if getattr(original_init, "_chat_poc_patched", False):
+        return
+
+    def patched_init(self, /, **data):
+        data.setdefault("cache_write_tokens", 0)
+        original_init(self, **data)
+
+    setattr(patched_init, "_chat_poc_patched", True)
+    InputTokensDetails.__init__ = patched_init
+
+
+_patch_input_tokens_details_defaults()
 set_tracing_disabled(True)
 
 _AGENT_INSTRUCTIONS = (

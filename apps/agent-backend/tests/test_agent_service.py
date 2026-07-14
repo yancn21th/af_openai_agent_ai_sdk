@@ -2,6 +2,7 @@ import asyncio
 from types import SimpleNamespace
 
 from agent_backend import agent_service
+from openai.types.responses.response_usage import InputTokensDetails
 
 
 def test_build_conversation_input_preserves_text_history() -> None:
@@ -87,3 +88,10 @@ def test_stream_agent_turn_yields_only_text_deltas(monkeypatch) -> None:
     assert captured["input_items"] == [
         {"role": "user", "content": "Hello from the web client"}
     ]
+
+
+def test_input_tokens_details_defaults_cache_write_tokens_after_patch() -> None:
+    details = InputTokensDetails(cached_tokens=0)
+
+    assert details.cached_tokens == 0
+    assert details.cache_write_tokens == 0
