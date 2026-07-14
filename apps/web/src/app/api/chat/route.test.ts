@@ -33,13 +33,13 @@ describe("POST /api/chat", () => {
     vi.restoreAllMocks();
   });
 
-  it("adapts the Agent Stream into the AI SDK UI message stream protocol", async () => {
+  it("adapts the real Agent Stream into the AI SDK UI message stream protocol", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       createBackendSseResponse([
-        'event: message_start\ndata: {"messageId":"assistant-stub"}\n\n',
-        'event: text_delta\ndata: {"delta":"Stubbed "}\n\n',
-        'event: text_delta\ndata: {"delta":"turn reply. "}\n\n',
-        'event: text_delta\ndata: {"delta":"Azure OpenAI lands in ticket 03."}\n\n',
+        'event: message_start\ndata: {"messageId":"assistant-live-1"}\n\n',
+        'event: text_delta\ndata: {"delta":"Real "}\n\n',
+        'event: text_delta\ndata: {"delta":"Azure "}\n\n',
+        'event: text_delta\ndata: {"delta":"reply"}\n\n',
         'event: message_end\ndata: {"finishReason":"stop"}\n\n'
       ])
     );
@@ -86,8 +86,9 @@ describe("POST /api/chat", () => {
     );
     expect(body).toContain('"type":"start"');
     expect(body).toContain('"type":"text-delta"');
-    expect(body).toContain("Stubbed ");
-    expect(body).toContain("Azure OpenAI lands in ticket 03.");
+    expect(body).toContain("Real ");
+    expect(body).toContain("Azure ");
+    expect(body).toContain("reply");
     expect(body).toContain("data: [DONE]");
   });
 });

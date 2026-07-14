@@ -8,7 +8,7 @@
     "dev:web": "npm run dev --workspace @chat-poc/web",
     "build:web": "npm run build --workspace @chat-poc/web",
     "test:web": "npm run test --workspace @chat-poc/web",
-    "dev:backend": "python3 -m uvicorn agent_backend.main:app --app-dir apps/agent-backend/src --host 127.0.0.1 --port 8000 --reload",
+    "dev:backend": "python3 -m uvicorn agent_backend.main:app --app-dir apps/agent-backend/src --host 127.0.0.1 --port 8000 --reload --env-file .env",
     "test:backend": "python3 -m pytest apps/agent-backend/tests"
   }
 }

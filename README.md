@@ -15,6 +15,8 @@ Minimal Local Demo for a browser-based `Web Client`, a Next.js `BFF`, and a Pyth
    `npm install`
 3. Copy the web environment example:
    `cp apps/web/.env.example apps/web/.env.local`
+4. Copy the backend environment example and fill in your Azure OpenAI settings:
+   `cp apps/agent-backend/.env.example .env`
 
 ## Run the Local Demo
 

@@ -9,6 +9,9 @@ description = "FastAPI Agent Backend for the Chat POC."
 requires-python = ">=3.9"
 dependencies = [
   "fastapi>=0.115,<1.0",
+  "eval-type-backport>=0.4,<1.0",
+  "openai-agents>=0.8.4,<1.0",
+  "openai>=2.45,<3.0",
   "uvicorn[standard]>=0.30,<1.0"
 ]
 
